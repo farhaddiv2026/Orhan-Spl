@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-SOURCE_REF="85cba18a219bc21811d15a18dbbe431a998d66cf"
+SOURCE_REF="fe912bee9d7703418fc2234cfc156f522f3758a7"
 ARCHIVE_URL="https://codeload.github.com/farhaddiv2026/Orhan-Spl/tar.gz/${SOURCE_REF}"
 TMP_DIR=""
 REMOVE_INSTALLATION=0
