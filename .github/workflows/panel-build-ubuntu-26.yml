@@ -1,0 +1,142 @@
+name: Pinned Sanaei panel build on supported Ubuntu LTS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/panel-build-ubuntu-26.yml
+      - bootstrap.sh
+      - README.md
+      - patches/sanaei-v3.4.2.patch
+      - scripts/build-panel.sh
+      - scripts/download-panel-binary.sh
+      - scripts/compat-typescript-loader.mjs
+      - scripts/ensure-node.sh
+      - scripts/ensure-npm.sh
+      - scripts/patch-panel-api-build.py
+      - scripts/install-panel-patch.sh
+      - systemd/**
+      - assets/fonts/**
+      - tests/**
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - ubuntu: "24.04"
+            runner: ubuntu-24.04
+            arch: amd64
+          - ubuntu: "24.04"
+            runner: ubuntu-24.04-arm
+            arch: arm64
+          - ubuntu: "26.04"
+            runner: ubuntu-24.04
+            arch: amd64
+          - ubuntu: "26.04"
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    container: ubuntu:${{ matrix.ubuntu }}
+    timeout-minutes: 45
+    env:
+      PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    steps:
+      - name: Install bootstrap smoke prerequisites
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git python3
+      - name: Checkout the triggering commit
+        run: |
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth 1 origin "${GITHUB_SHA}"
+          git checkout --quiet --detach FETCH_HEAD
+      - name: Verify pinned prebuilt installer binary
+        run: |
+          install -d -m 0700 "${RUNNER_TEMP}/panel-smoke"
+          bash scripts/download-panel-binary.sh "${RUNNER_TEMP}/panel-smoke/patched-x-ui"
+          test "$("${RUNNER_TEMP}/panel-smoke/patched-x-ui" -v)" = "3.4.2"
+          ! command -v node >/dev/null 2>&1
+          ! command -v go >/dev/null 2>&1
+      - name: Install Ubuntu build packages
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            golang-go xz-utils build-essential
+      - name: Check supported Ubuntu release
+        run: |
+          . /etc/os-release
+          test "${ID}" = ubuntu
+          test "${VERSION_ID}" = "${{ matrix.ubuntu }}"
+          printf 'Ubuntu %s; Node.js and npm will be provisioned from verified official archives.\n' \
+            "${VERSION_ID}"
+      - name: Ensure Node.js 22+ and npm 10
+        run: bash scripts/ensure-npm.sh
+      - name: Verify provisioned runtime
+        run: |
+          node_major="$(node --version | sed -E 's/^v([0-9]+)\..*/\1/')"
+          npm_major="$(npm --version | cut -d. -f1)"
+          test "${node_major}" -ge 22
+          test "${npm_major}" -ge 10
+          printf 'Verified Node.js %s and npm %s\n' "$(node --version)" "$(npm --version)"
+      - name: Run focused compatibility tests
+        run: |
+          python3 -m unittest discover -s tests -p 'test_panel_node_compat.py' -v
+          python3 -m unittest discover -s tests -p 'test_ensure_node.py' -v
+          python3 -m unittest discover -s tests -p 'test_ensure_npm.py' -v
+      - name: Build pinned Sanaei panel
+        run: bash scripts/build-panel.sh
+      - name: Stage architecture-specific panel binary
+        run: |
+          mkdir -p dist
+          install -m 0755 build/patched-x-ui \
+            "dist/patched-x-ui-linux-${{ matrix.arch }}"
+      - name: Upload panel build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: panel-${{ matrix.ubuntu }}-${{ matrix.arch }}
+          path: dist/patched-x-ui-linux-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@v4
+      - name: Download Ubuntu 24.04 architecture builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: panel-24.04-*
+          path: release
+          merge-multiple: true
+      - name: Create versioned release with checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s release/patched-x-ui-linux-amd64
+          test -s release/patched-x-ui-linux-arm64
+          chmod 0755 release/patched-x-ui-linux-amd64 release/patched-x-ui-linux-arm64
+          (
+            cd release
+            sha256sum patched-x-ui-linux-amd64 patched-x-ui-linux-arm64 > SHA256SUMS
+          )
+          tag="fragment-ads-panel-v3.4.2-${GITHUB_SHA}"
+          gh release create "${tag}" \
+            --target "${GITHUB_SHA}" \
+            --title "Patched Sanaei v3.4.2 (${GITHUB_SHA::12})" \
+            --notes "Architecture-specific custom Sanaei binaries built by GitHub Actions from source commit ${GITHUB_SHA}. Verify binaries against the attached SHA256SUMS file." \
+            release/patched-x-ui-linux-amd64 \
+            release/patched-x-ui-linux-arm64 \
+            release/SHA256SUMS
