@@ -1642,7 +1642,7 @@ class StorageAndDatabaseTests(unittest.TestCase):
         self.assertIn("PANEL_AMD64_SHA256", binary_download)
         self.assertIn("PANEL_ARM64_SHA256", binary_download)
         self.assertIn(
-            'PANEL_RELEASE_TAG="fragment-ads-panel-v3.4.2-f5d0d96ed762e64dd9a52ffa9bf634f2ad2aa10b"',
+            'PANEL_RELEASE_TAG="fragment-ads-panel-v3.4.2-6ba9ef3cd61e7f5f8c172c0593828dbbdeb47b8f"',
             binary_download,
         )
         self.assertIn(
@@ -1650,11 +1650,11 @@ class StorageAndDatabaseTests(unittest.TestCase):
             binary_download,
         )
         self.assertIn(
-            'PANEL_AMD64_SHA256="bad062ae25f5aee28ae922bcbe8a9104789880a913de5c500bcf43a42472b328"',
+            'PANEL_AMD64_SHA256="e503fa69a04e3ecde494cda14be68ec77edc2e7d88104d07208364df383ad6d3"',
             binary_download,
         )
         self.assertIn(
-            'PANEL_ARM64_SHA256="b53ba117a4ee9a671cf0a2ef7b37cc1ccb1c7b614d6b0ee41d885fbc065241a0"',
+            'PANEL_ARM64_SHA256="641e278606cf4ad2c7279e98255f0a70db5ba3910c6c3395e51d50a7b977490d"',
             binary_download,
         )
         self.assertNotIn("tayebeh4637025-lab/Orhan-Ads", binary_download)
