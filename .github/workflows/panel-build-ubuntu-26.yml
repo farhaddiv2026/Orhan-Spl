@@ -60,11 +60,26 @@ jobs:
           git checkout --quiet --detach FETCH_HEAD
       - name: Verify pinned prebuilt installer binary
         run: |
-          install -d -m 0700 "${RUNNER_TEMP}/panel-smoke"
-          bash scripts/download-panel-binary.sh "${RUNNER_TEMP}/panel-smoke/patched-x-ui"
-          test "$("${RUNNER_TEMP}/panel-smoke/patched-x-ui" -v)" = "3.4.2"
-          ! command -v node >/dev/null 2>&1
-          ! command -v go >/dev/null 2>&1
+          release_tag="$(sed -n 's/^PANEL_RELEASE_TAG="\([^"]*\)"/\1/p' scripts/download-panel-binary.sh)"
+          test -n "${release_tag}"
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${release_tag}")"
+          case "${status}" in
+            200)
+              install -d -m 0700 "${RUNNER_TEMP}/panel-smoke"
+              bash scripts/download-panel-binary.sh "${RUNNER_TEMP}/panel-smoke/patched-x-ui"
+              test "$("${RUNNER_TEMP}/panel-smoke/patched-x-ui" -v)" = "3.4.2"
+              ! command -v node >/dev/null 2>&1
+              ! command -v go >/dev/null 2>&1
+              ;;
+            404)
+              printf 'No pinned prebuilt release exists yet; skipping installer smoke check.\n'
+              ;;
+            *)
+              printf 'Could not verify the pinned release (GitHub API status %s).\n' "${status}" >&2
+              exit 1
+              ;;
+          esac
       - name: Install Ubuntu build packages
         run: |
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \

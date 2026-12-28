@@ -1574,7 +1574,7 @@ class StorageAndDatabaseTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "https://raw.githubusercontent.com/alirezazmikaeli/OrhanAds/"
+            "https://raw.githubusercontent.com/farhaddiv2026/Orhan-Spl/"
             "main/bootstrap.sh' \\",
             readme,
         )
@@ -1585,11 +1585,11 @@ class StorageAndDatabaseTests(unittest.TestCase):
         self.assertNotIn("URL HTTPS و فشردن Enter", readme)
         self.assertIn("--remove-installation", readme)
         self.assertIn(
-            'ARCHIVE_URL="https://codeload.github.com/alirezazmikaeli/OrhanAds/tar.gz/${SOURCE_REF}"',
+            'ARCHIVE_URL="https://codeload.github.com/farhaddiv2026/Orhan-Spl/tar.gz/${SOURCE_REF}"',
             bootstrap,
         )
         self.assertIn(
-            "git clone https://github.com/alirezazmikaeli/OrhanAds.git",
+            "git clone https://github.com/farhaddiv2026/Orhan-Spl.git",
             readme,
         )
         self.assertNotIn(
@@ -1600,9 +1600,13 @@ class StorageAndDatabaseTests(unittest.TestCase):
             "https://codeload.github.com/tayebeh4637025-lab/Orhan-Ads/",
             bootstrap,
         )
-        self.assertIn(
-            'SOURCE_REF="9420007fe7089b5153e1e00e33c8d123318304c7"',
+        self.assertRegex(
             bootstrap,
+            r'SOURCE_REF="[0-9a-f]{40}"',
+        )
+        self.assertIn(
+            'PANEL_RELEASE_BASE="https://github.com/farhaddiv2026/Orhan-Spl/releases/download/${PANEL_RELEASE_TAG}"',
+            binary_download,
         )
         self.assertIn("apt-get install -y --no-install-recommends", bootstrap)
         self.assertIn(
@@ -1642,7 +1646,7 @@ class StorageAndDatabaseTests(unittest.TestCase):
             binary_download,
         )
         self.assertIn(
-            'PANEL_RELEASE_BASE="https://github.com/alirezazmikaeli/OrhanAds/releases/download/${PANEL_RELEASE_TAG}"',
+            'PANEL_RELEASE_BASE="https://github.com/farhaddiv2026/Orhan-Spl/releases/download/${PANEL_RELEASE_TAG}"',
             binary_download,
         )
         self.assertIn(

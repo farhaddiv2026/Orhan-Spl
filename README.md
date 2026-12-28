@@ -11,7 +11,7 @@
   bootstrap="$(mktemp)" || exit 1
   trap 'rm -f "$bootstrap"' EXIT
   curl -fsSL --proto '=https' --tlsv1.2 \
-    'https://raw.githubusercontent.com/alirezazmikaeli/OrhanAds/main/bootstrap.sh' \
+    'https://raw.githubusercontent.com/farhaddiv2026/Orhan-Spl/main/bootstrap.sh' \
     -o "$bootstrap" &&
     sudo bash "$bootstrap" --remove-installation
 )
@@ -24,13 +24,13 @@
   bootstrap="$(mktemp)" || exit 1
   trap 'rm -f "$bootstrap"' EXIT
   curl -fsSL --proto '=https' --tlsv1.2 \
-    'https://raw.githubusercontent.com/alirezazmikaeli/OrhanAds/main/bootstrap.sh' \
+    'https://raw.githubusercontent.com/farhaddiv2026/Orhan-Spl/main/bootstrap.sh' \
     -o "$bootstrap" &&
     sudo bash "$bootstrap"
 )
 ```
 
-Bootstrap برای Ubuntu `24.04 LTS` و `26.04 LTS`، دارای `systemd` و معماری `x86_64` یا `ARM64` پشتیبانی شده است؛ نسخه‌های دیگر در این نصب‌کننده پشتیبانی‌شده اعلام نمی‌شوند. گردش‌کار CI باینری سفارشی Sanaei را برای هر دو معماری و هر دو نسخهٔ Ubuntu می‌سازد. bootstrap آرشیو سورس این مخزن را از commit ثابت `3662dc3f666b1a057898be93eb260ae072babcd7` می‌گیرد و پیش از استخراج مسیرها و انواع فایل را بررسی می‌کند؛ سپس نسخهٔ باینری متناظر با معماری سرور را از release نسخه‌پین‌شدهٔ همین مخزن دانلود و SHA-256 آن را با مقدار ثبت‌شده در مخزن تطبیق می‌دهد. باینری شامل patch رابط و API، از جمله کلید فعال‌سازی feed، است و با باینری stock Sanaei جایگزین نمی‌شود. در نصب تازه، پنل با پورت پیش‌فرض `2053` و یک web base path تصادفی ۲۵۶بیتی (۴۳ نویسهٔ URL-safe) ساخته می‌شود؛ مسیر در فایل root-only `/etc/x-ui/panel-credentials.env` نگهداری و در URL نهایی چاپ می‌شود. نصب مجدد یا به‌روزرسانی مسیر نصب موجود را عوض نمی‌کند. مسیر تصادفی فقط لایهٔ اضافهٔ کاهش اسکن‌های اتفاقی است و جایگزین HTTPS، firewall یا محدودسازی دسترسی نیست. سرور نصب به Node.js، npm، Go یا compiler/build tools نیاز ندارد و هیچ swapی برای build نمی‌سازد. در نصب موفق، URL پنل، نام کاربری و گذرواژهٔ تصادفی یک‌بار در خروجی تعاملی چاپ می‌شوند و در `/etc/x-ui/panel-credentials.env` با مجوز root-only نگهداری می‌شوند. پس از ورود، گذرواژه را از تنظیمات پنل عوض کنید.
+Bootstrap برای Ubuntu `24.04 LTS` و `26.04 LTS`، دارای `systemd` و معماری `x86_64` یا `ARM64` پشتیبانی شده است؛ نسخه‌های دیگر در این نصب‌کننده پشتیبانی‌شده اعلام نمی‌شوند. گردش‌کار CI باینری سفارشی Sanaei را برای هر دو معماری و هر دو نسخهٔ Ubuntu می‌سازد. bootstrap آرشیو سورس این مخزن را از یک commit ثابت می‌گیرد و پیش از استخراج مسیرها و انواع فایل را بررسی می‌کند؛ سپس نسخهٔ باینری متناظر با معماری سرور را از release نسخه‌پین‌شدهٔ همین مخزن دانلود و SHA-256 آن را با مقدار ثبت‌شده در مخزن تطبیق می‌دهد. باینری شامل patch رابط و API، از جمله کلید فعال‌سازی feed، است و با باینری stock Sanaei جایگزین نمی‌شود. در نصب تازه، پنل با پورت پیش‌فرض `2053` و یک web base path تصادفی ۲۵۶بیتی (۴۳ نویسهٔ URL-safe) ساخته می‌شود؛ مسیر در فایل root-only `/etc/x-ui/panel-credentials.env` نگهداری و در URL نهایی چاپ می‌شود. نصب مجدد یا به‌روزرسانی مسیر نصب موجود را عوض نمی‌کند. مسیر تصادفی فقط لایهٔ اضافهٔ کاهش اسکن‌های اتفاقی است و جایگزین HTTPS، firewall یا محدودسازی دسترسی نیست. سرور نصب به Node.js، npm، Go یا compiler/build tools نیاز ندارد و هیچ swapی برای build نمی‌سازد. در نصب موفق، URL پنل، نام کاربری و گذرواژهٔ تصادفی یک‌بار در خروجی تعاملی چاپ می‌شوند و در `/etc/x-ui/panel-credentials.env` با مجوز root-only نگهداری می‌شوند. پس از ورود، گذرواژه را از تنظیمات پنل عوض کنید.
 
 برای بازبینی backup پیش از هر بازیابی، مسیر چاپ‌شده را جایگزین کنید:
 
@@ -48,8 +48,8 @@ sudo tar -tf /root/fragment-ads-recovery-<timestamp>-<pid>/server-files.tar
 در نصب تازه، bootstrap یک inbound واقعی و client قابل‌مدیریت در بخش Inbounds/Clients پنل Sanaei می‌سازد: VLESS روی TCP/8080، امنیت `none` و TCP HTTP header با Host برابر `tgju.org` و path برابر `/`. UUID در هر نصب تازه تصادفی است؛ اجرای دوبارهٔ installer روی نصب سازگار نیز اگر inbound پنل موجود نباشد آن را بدون ایجاد ردیف تکراری اضافه می‌کند. اگر پورت 8080 از قبل در پنل استفاده شده باشد، تنظیم موجود حفظ می‌شود و inbound پیش‌فرض اضافه نمی‌شود. شمارنده‌های upload و download خروجی Xray در پیکربندی runtime تولیدشده فعال می‌شوند؛ template ذخیره‌شده برای این قابلیت بازنویسی نمی‌شود. هیچ IP عمومی سرور یا UUID ثابت و اطلاعات کاربری واقعی در مخزن نیست. پس از افزودن حداقل یک feed، قانون نمونهٔ مسیریابی از `domain:replace-this.example` استفاده می‌کند؛ می‌توانید placeholder را در تنظیمات Xray پنل با دامنهٔ خود جایگزین کنید.
 
 ```bash
-git clone https://github.com/alirezazmikaeli/OrhanAds.git
-cd OrhanAds
+git clone https://github.com/farhaddiv2026/Orhan-Spl.git
+cd Orhan-Spl
 bash scripts/build-panel.sh
 ```
 

@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 PANEL_RELEASE_TAG="fragment-ads-panel-v3.4.2-f5d0d96ed762e64dd9a52ffa9bf634f2ad2aa10b"
-PANEL_RELEASE_BASE="https://github.com/alirezazmikaeli/OrhanAds/releases/download/${PANEL_RELEASE_TAG}"
+PANEL_RELEASE_BASE="https://github.com/farhaddiv2026/Orhan-Spl/releases/download/${PANEL_RELEASE_TAG}"
 PANEL_AMD64_SHA256="bad062ae25f5aee28ae922bcbe8a9104789880a913de5c500bcf43a42472b328"
 PANEL_ARM64_SHA256="b53ba117a4ee9a671cf0a2ef7b37cc1ccb1c7b614d6b0ee41d885fbc065241a0"
 DOWNLOAD_PATH=""
